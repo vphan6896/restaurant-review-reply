@@ -14,7 +14,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Too many attempts. Try again soon.' }, { status: 429 })
   }
 
-  const { password } = await req.json()
+  let password = ''
+
+  try {
+    const body = await req.json()
+    password = String(body.password || '')
+  } catch {
+    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+  }
 
   if (!process.env.SITE_PASSWORD) {
     return NextResponse.json({ error: 'SITE_PASSWORD is missing.' }, { status: 500 })

@@ -63,6 +63,15 @@ Also keep the app password private.
 
 ## Deploy to Vercel
 
+Recommended path: use Vercel's built-in GitHub integration, not a custom GitHub Action.
+
+For this project, a GitHub Action is usually unnecessary because Vercel already deploys automatically from GitHub:
+
+- Every push to the production branch can trigger a production deployment.
+- Pull requests get preview deployments.
+- Secrets stay in Vercel Project Settings instead of GitHub Actions logs and workflow config.
+- There is less YAML and token management to maintain.
+
 1. Push this folder to GitHub.
 2. Go to Vercel.
 3. New Project > Import your GitHub repo.
@@ -74,6 +83,8 @@ Also keep the app password private.
 5. Deploy.
 
 If you add or change environment variables after deployment, redeploy the project.
+
+Only add a GitHub Action later if you need a custom CI gate before deployment, such as running tests across multiple jobs or blocking Vercel deploys until a required workflow passes. For the current family/private MVP, the native Vercel flow is the simpler and more reliable choice.
 
 ## Notes about rate limiting
 

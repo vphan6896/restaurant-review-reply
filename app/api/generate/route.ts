@@ -4,7 +4,6 @@ import { COOKIE_NAME, verifySession } from '@/lib/auth'
 import { buildSystemPrompt, buildUserPrompt, Tone } from '@/lib/prompt'
 import { rateLimit } from '@/lib/rateLimit'
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 const allowedTones: Tone[] = ['professional', 'firm', 'warm', 'proud']
 
 function getIp(req: Request) {
@@ -31,12 +30,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Too many generations. Please wait a minute.' }, { status: 429 })
     }
 
-    const body = await req.json()
+    let body: { review?: unknown; notes?: unknown; tone?: unknown } = {}
+
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+    }
+
     const review = String(body.review || '').trim()
     const notes = String(body.notes || '').trim()
     const tone = String(body.tone || 'professional') as Tone
 
-    if (!process.env.OPENAI_API_KEY) {
+    const apiKey = process.env.OPENAI_API_KEY
+
+    if (!apiKey) {
       return NextResponse.json({ error: 'OPENAI_API_KEY is missing.' }, { status: 500 })
     }
 
@@ -52,6 +60,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid tone.' }, { status: 400 })
     }
 
+    const openai = new OpenAI({ apiKey })
     const result = await openai.responses.create({
       model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
       input: [
