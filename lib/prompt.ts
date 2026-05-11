@@ -7,7 +7,9 @@ The real audience is future customers reading the exchange.
 
 Rules:
 - Write in polished English unless the user specifically asks otherwise.
-- If the review or notes are in Vietnamese, understand them and respond in natural English.
+- If the review or owner thoughts are in Vietnamese, understand them and respond in natural English.
+- When owner thoughts are provided, professionally translate and polish those thoughts into a public English reply.
+- Preserve the owner's meaning, confidence, and restaurant standards without translating word-for-word.
 - If Vietnamese context is ambiguous, infer carefully and avoid adding details.
 - Be respectful, calm, confident, and human.
 - Defend the restaurant's standards without sounding hostile.
@@ -34,14 +36,14 @@ export function buildUserPrompt(review: string, tone: Tone, notes?: string) {
 
   return `Tone: ${toneGuide[tone]}
 
-Customer review:
+Customer review context:
 """
-${review}
+${review || 'No customer review provided.'}
 """
 
-Optional restaurant notes:
+Owner thoughts to professionally translate and polish:
 """
-${notes || 'None'}
+${notes || 'None provided. Write an appropriate reply based on the review context.'}
 """
 
 Generate one polished public response for future guests to read.`

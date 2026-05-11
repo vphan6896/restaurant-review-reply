@@ -48,12 +48,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'OPENAI_API_KEY is missing.' }, { status: 500 })
     }
 
-    if (!review) {
-      return NextResponse.json({ error: 'Please paste a review first.' }, { status: 400 })
+    if (!review && !notes) {
+      return NextResponse.json({ error: 'Please paste a review or write what you want to say.' }, { status: 400 })
     }
 
     if (review.length > 3000) {
       return NextResponse.json({ error: 'Review is too long. Please shorten it.' }, { status: 400 })
+    }
+
+    if (notes.length > 1500) {
+      return NextResponse.json({ error: 'Your thoughts are too long. Please shorten them.' }, { status: 400 })
     }
 
     if (!allowedTones.includes(tone)) {

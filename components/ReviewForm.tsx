@@ -11,11 +11,8 @@ const tones: { value: Tone; label: string; description: string }[] = [
   { value: 'proud', label: 'Proud', description: 'Confident in quality' },
 ]
 
-const examples = [
-  'Food took way too long. I waited almost 40 minutes for lunch.',
-  'The staff was rude and the prices are too high.',
-  'Phở không ngon, phục vụ chậm, tôi sẽ không quay lại.',
-]
+const exampleReview = 'Food took way too long. I waited almost 40 minutes for lunch.'
+const exampleThoughts = 'Món ăn của mình nấu mới khi khách gọi nên lúc đông có thể chờ lâu hơn. Mình muốn trả lời lịch sự và nói nhà hàng vẫn luôn cố gắng phục vụ nhanh hơn.'
 
 export default function ReviewForm() {
   const [review, setReview] = useState('')
@@ -26,7 +23,13 @@ export default function ReviewForm() {
   const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const characterCount = useMemo(() => review.length, [review])
+  const reviewCharacterCount = useMemo(() => review.length, [review])
+  const thoughtsCharacterCount = useMemo(() => notes.length, [notes])
+
+  function useExample() {
+    setReview(exampleReview)
+    setNotes(exampleThoughts)
+  }
 
   async function generateResponse() {
     setLoading(true)
@@ -68,7 +71,7 @@ export default function ReviewForm() {
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.25em] text-amber-300">Family review tool</p>
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Restaurant Review Assistant</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
-            Paste a low-star review in English or Vietnamese. Generate a calm, confident public response that protects the restaurant's reputation.
+            Paste the review, then write your own thoughts in Vietnamese or English. The app turns them into a calm, polished English reply.
           </p>
         </div>
 
@@ -77,30 +80,28 @@ export default function ReviewForm() {
           id="review"
           value={review}
           onChange={(event) => setReview(event.target.value)}
-          placeholder="Paste the Yelp or Google review here..."
-          className="min-h-48 w-full resize-y rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-3 leading-6 outline-none transition placeholder:text-zinc-600 focus:border-amber-300"
+          placeholder="Paste the customer review here..."
+          className="min-h-36 w-full resize-y rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-3 leading-6 outline-none transition placeholder:text-zinc-600 focus:border-amber-300"
           maxLength={3000}
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
-          <span>{characterCount}/3000 characters</span>
-          <div className="flex flex-wrap gap-2">
-            {examples.map((example) => (
-              <button key={example} type="button" onClick={() => setReview(example)} className="rounded-full border border-white/10 px-3 py-1 text-zinc-400 transition hover:border-amber-300 hover:text-amber-200">
-                Try example
-              </button>
-            ))}
-          </div>
+          <span>{reviewCharacterCount}/3000 characters</span>
+          <button type="button" onClick={useExample} className="rounded-full border border-white/10 px-3 py-2 text-zinc-400 transition hover:border-amber-300 hover:text-amber-200">
+            Try example
+          </button>
         </div>
 
         <div className="mt-5">
-          <label className="mb-2 block text-sm font-bold text-zinc-200" htmlFor="notes">Optional notes</label>
-          <input
+          <label className="mb-2 block text-sm font-bold text-zinc-200" htmlFor="notes">What do you want to say?</label>
+          <textarea
             id="notes"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
-            placeholder="Example: We were short staffed, food is cooked fresh, customer came during rush hour..."
-            className="w-full rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-3 outline-none transition placeholder:text-zinc-600 focus:border-amber-300"
+            placeholder="Write in Vietnamese or English. Example: Món ăn nấu mới nên lúc đông khách có thể chờ lâu hơn..."
+            className="min-h-32 w-full resize-y rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-3 leading-6 outline-none transition placeholder:text-zinc-600 focus:border-amber-300"
+            maxLength={1500}
           />
+          <div className="mt-2 text-xs text-zinc-500">{thoughtsCharacterCount}/1500 characters</div>
         </div>
 
         <div className="mt-5">
@@ -124,10 +125,10 @@ export default function ReviewForm() {
 
         <button
           onClick={generateResponse}
-          disabled={loading || !review.trim()}
+          disabled={loading || (!review.trim() && !notes.trim())}
           className="mt-5 w-full rounded-2xl bg-amber-300 px-5 py-4 text-base font-black text-zinc-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {loading ? 'Generating...' : 'Generate response'}
+          {loading ? 'Writing...' : 'Write professional English reply'}
         </button>
       </div>
 
@@ -150,7 +151,7 @@ export default function ReviewForm() {
           ) : (
             <div className="flex h-full min-h-72 flex-col justify-center text-zinc-500">
               <p className="text-lg font-bold text-zinc-300">No response yet.</p>
-              <p className="mt-2 text-sm leading-6">Generated replies will appear here, ready to copy into Google or Yelp.</p>
+              <p className="mt-2 text-sm leading-6">Your polished English reply will appear here, ready to copy.</p>
             </div>
           )}
         </div>
